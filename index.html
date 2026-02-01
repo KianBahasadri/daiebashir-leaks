@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>DAIEBASHIR_LEAKS.sec</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                background: #0a0a0a;
+                color: #00ff41;
+                font-family: "Courier New", monospace;
+                font-size: 14px;
+                line-height: 1.6;
+                overflow-x: hidden;
+                cursor: text;
+                min-height: 100vh;
+                position: relative;
+            }
+
+            /* Scanline effect */
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(
+                    transparent 50%,
+                    rgba(0, 255, 65, 0.03) 50%
+                );
+                background-size: 100% 4px;
+                pointer-events: none;
+                z-index: 1000;
+                animation: scanline 8s linear infinite;
+            }
+
+            @keyframes scanline {
+                0% {
+                    transform: translateY(0);
+                }
+                100% {
+                    transform: translateY(4px);
+                }
+            }
+
+            .container {
+                max-width: 900px;
+                margin: 0 auto;
+                padding: 20px;
+                position: relative;
+                z-index: 1;
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 30px;
+                padding: 20px 0;
+            }
+
+            .ascii-art {
+                font-size: 10px;
+                line-height: 1.2;
+                color: #00ff41;
+                white-space: pre;
+                margin: 20px 0;
+                text-shadow: 0 0 10px #00ff41;
+            }
+
+            .prompt {
+                color: #00ff41;
+            }
+
+            .line {
+                margin: 10px 0;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+
+            .warning {
+                color: #ffaa00;
+            }
+
+            .info {
+                color: #00d4ff;
+            }
+
+            .section {
+                margin: 30px 0;
+                padding: 15px;
+                border-left: 2px solid #00ff41;
+                background: rgba(0, 255, 65, 0.05);
+            }
+
+            .file-link {
+                color: #00ff41;
+                text-decoration: none;
+                display: inline-block;
+                margin: 20px 0;
+                padding: 5px 10px;
+                transition: all 0.3s;
+            }
+
+            .file-link:hover {
+                color: #00d4ff;
+                text-shadow: 0 0 10px #00d4ff;
+            }
+
+            .file-size {
+                color: #ffaa00;
+                margin-left: 10px;
+            }
+
+            .matrix-bg {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                opacity: 0.1;
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            .hidden {
+                display: none;
+            }
+
+            .turnstile-container {
+                margin: 20px 0;
+                display: flex;
+                justify-content: center;
+            }
+        </style>
+        <script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            defer
+        ></script>
+    </head>
+    <body>
+        <canvas class="matrix-bg" id="matrix"></canvas>
+
+        <div class="container">
+            <div class="header">
+                <div class="ascii-art" id="ascii-header"></div>
+            </div>
+
+            <div class="section">
+                <a href="#" class="file-link" id="file-link"
+                    >epstein_leaks.zip</a
+                ><span class="file-size">[2.4GB]</span>
+            </div>
+
+            <div class="section hidden" id="security-check">
+                <div class="line">
+                    <span class="warning">Security verification required</span>
+                </div>
+                <div class="line">
+                    <span class="info"
+                        >Complete the challenge below to access files:</span
+                    >
+                </div>
+                <div class="turnstile-container">
+                    <div id="turnstile-widget"></div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Set ASCII art header
+            document.getElementById("ascii-header").textContent =
+                "██████╗  █████╗ ██╗███████╗██████╗  █████╗ ███████╗██╗  ██╗██╗██████╗ \n██╔══██╗██╔══██╗██║██╔════╝██╔══██╗██╔══██╗██╔════╝██║  ██║██║██╔══██╗\n██║  ██║███████║██║█████╗  ██████╔╝███████║███████╗███████║██║██████╔╝\n██║  ██║██╔══██║██║██╔══╝  ██╔══██╗██╔══██║╚════██║██╔══██║██║██╔══██╗\n██████╔╝██║  ██║██║███████╗██████╔╝██║  ██║███████║██║  ██║██║██║  ██║\n╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝\n                                                                      \n██╗     ███████╗ █████╗ ██╗  ██╗███████╗\n██║     ██╔════╝██╔══██╗██║ ██╔╝██╔════╝\n██║     █████╗  ███████║█████╔╝ ███████╗\n██║     ██╔══╝  ██╔══██║██╔═██╗ ╚════██║\n███████╗███████╗██║  ██║██║  ██╗███████║\n╚══════╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝";
+
+            // Matrix background effect
+            const canvas = document.getElementById("matrix");
+            const ctx = canvas.getContext("2d");
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const chars =
+                "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+            const charArray = chars.split("");
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+
+            for (let x = 0; x < columns; x++) {
+                drops[x] = 1;
+            }
+
+            function drawMatrix() {
+                ctx.fillStyle = "rgba(10, 10, 10, 0.05)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = "#00ff41";
+                ctx.font = fontSize + "px monospace";
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text =
+                        charArray[Math.floor(Math.random() * charArray.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                    if (
+                        drops[i] * fontSize > canvas.height &&
+                        Math.random() > 0.975
+                    ) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+
+            setInterval(drawMatrix, 35);
+
+            window.addEventListener("resize", () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+
+            // Show security check when file link is clicked
+            document
+                .getElementById("file-link")
+                .addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const securityCheck =
+                        document.getElementById("security-check");
+                    securityCheck.classList.remove("hidden");
+
+                    // Render Turnstile widget when section becomes visible
+                    turnstile.ready(() => {
+                        turnstile.render("#turnstile-widget", {
+                            sitekey: "0x4AAAAAACWc9NBGP0Ho3RtZ",
+                            theme: "dark",
+                            size: "normal",
+                        });
+                    });
+                });
+        </script>
+    </body>
+</html>
