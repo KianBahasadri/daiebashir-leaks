@@ -203,60 +203,40 @@
                 const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
                 const charArray=chars.split('');
                 const fontSize = 14;
-                const fallSpeedRowsPerSec = 12;
-                let columns = 0;
-                let drops = [];
-                let columnSpeeds = [];
-                let running = false;
-                let lastFrameTs = 0;
-                const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
 
-                function resize(){
-                    // support high DPI displays by scaling canvas with devicePixelRatio
-                    const dpr = Math.max(1, window.devicePixelRatio || 1);
-                    canvas.width = Math.floor(window.innerWidth * dpr);
-                    canvas.height = Math.floor(window.innerHeight * dpr);
-                    canvas.style.width = window.innerWidth + 'px';
-                    canvas.style.height = window.innerHeight + 'px';
-                    ctx.setTransform(dpr,0,0,dpr,0,0);
-                    columns = Math.floor((canvas.width / dpr) / fontSize);
-                    const logicalHeight = canvas.height / dpr;
-                    drops = Array.from({ length: columns }, () => Math.random() * (logicalHeight / fontSize));
-                    columnSpeeds = Array.from({ length: columns }, () => 0.7 + Math.random() * 0.8);
+                const columns = canvas.width / fontSize;
+                const drops = [];
+
+                for (let x = 0; x < columns; x++) {
+                    drops[x] = 1;
                 }
 
-                function draw(frameTs){
-                    if (prefersReduced) {
-                        ctx.clearRect(0,0,canvas.width,canvas.height);
-                        return;
-                    }
-                    const dtMs = lastFrameTs ? Math.min(64, frameTs - lastFrameTs) : 16;
-                    lastFrameTs = frameTs;
-                    const dropStep = (fallSpeedRowsPerSec * dtMs) / 1000;
-                    const dpr = Math.max(1, window.devicePixelRatio || 1);
-                    const w = canvas.width / dpr;
-                    const h = canvas.height / dpr;
-                    // draw using logical CSS pixels; ctx is scaled to device pixels in resize()
-                    ctx.fillStyle = 'rgba(0,6,0,0.06)'; ctx.fillRect(0,0,w,h);
-                    ctx.fillStyle = '#00ff41'; ctx.font = fontSize + 'px monospace';
-                    for (let i=0;i<drops.length;i++){
-                        const text = charArray[Math.floor(Math.random()*charArray.length)];
-                        ctx.fillText(text, i*fontSize, drops[i]*fontSize);
-                        if (drops[i]*fontSize > h && Math.random()>0.975) drops[i] = -(Math.random() * 20);
-                        drops[i] += dropStep * columnSpeeds[i];
+                function drawMatrix() {
+                    ctx.fillStyle = 'rgba(10, 10, 10, 0.05)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    ctx.fillStyle = '#00ff41';
+                    ctx.font = fontSize + 'px monospace';
+
+                    for (let i = 0; i < drops.length; i++) {
+                        const text = charArray[Math.floor(Math.random() * charArray.length)];
+                        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                            drops[i] = 0;
+                        }
+                        drops[i]++;
                     }
                 }
 
-                let rafId = null;
-                function loop(ts){ draw(ts); rafId = requestAnimationFrame(loop); }
+                setInterval(drawMatrix, 35);
 
-                function start(){ if (!running && !prefersReduced){ running=true; lastFrameTs = 0; loop(performance.now()); }}
-                function stop(){ running=false; lastFrameTs = 0; if (rafId) cancelAnimationFrame(rafId); rafId=null; }
-
-                window.addEventListener('resize', resize);
-                document.addEventListener('visibilitychange', ()=>{ document.hidden ? stop() : start(); });
-                // ensure canvas is sized correctly on load
-                resize(); start();
+                window.addEventListener('resize', () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                });
             })();
 
             // Wizard state
