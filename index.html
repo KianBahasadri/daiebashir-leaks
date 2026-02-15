@@ -5,243 +5,552 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>DAIEBASHIR_LEAKS.sec</title>
         <style>
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
+            :root{
+                --bg:#030305;
+                --panel:#04120a;
+                --accent:#00ff41;
+                --accent-dim:#00b33a;
+                --muted:#66ff9a33;
+                --glass: rgba(0,255,65,0.04);
+                --danger:#ff8c00;
+                --max-width:960px;
+                --radius:8px;
+                --mono: "Courier New", monospace;
             }
 
-            body {
-                background: #0a0a0a;
-                color: #00ff41;
-                font-family: "Courier New", monospace;
-                font-size: 14px;
-                line-height: 1.6;
-                overflow-x: hidden;
-                cursor: text;
-                min-height: 100vh;
-                position: relative;
+            *{box-sizing:border-box;margin:0;padding:0}
+            html,body{height:100%}
+            body{
+                min-height:100vh;
+                font-family:var(--mono);
+                background:linear-gradient(180deg,#00110a 0%,var(--bg) 60%);
+                color:var(--accent);
+                -webkit-font-smoothing:antialiased;
+                -moz-osx-font-smoothing:grayscale;
+                line-height:1.4;
+                overflow-x:hidden;
             }
 
-            /* Scanline effect */
-            body::before {
-                content: "";
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(
-                    transparent 50%,
-                    rgba(0, 255, 65, 0.03) 50%
-                );
-                background-size: 100% 4px;
-                pointer-events: none;
-                z-index: 1000;
-                animation: scanline 8s linear infinite;
+            /* subtle scanlines */
+            body::before{
+                content:"";position:fixed;inset:0;pointer-events:none;z-index:1000;
+                background:linear-gradient(transparent 50%, rgba(0,255,65,0.02) 50%);
+                background-size:100% 4px;animation:scanline 8s linear infinite;
             }
+            @keyframes scanline{0%{transform:translateY(0)}100%{transform:translateY(4px)}}
 
-            @keyframes scanline {
-                0% {
-                    transform: translateY(0);
-                }
-                100% {
-                    transform: translateY(4px);
-                }
-            }
+            .container{max-width:var(--max-width);margin:24px auto;padding:20px;position:relative;z-index:2}
+            .header{text-align:center;margin-bottom:18px}
+            .ascii-art{white-space:pre; font-size:11px; color:var(--accent); text-shadow:0 0 12px #00ff41; display:block}
 
-            .container {
-                max-width: 900px;
-                margin: 0 auto;
-                padding: 20px;
-                position: relative;
-                z-index: 1;
-            }
+            /* accessible visually-hidden text for screen readers */
+            .sr-only{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;border:0;padding:0;margin:-1px}
 
-            .header {
-                text-align: center;
-                margin-bottom: 30px;
-                padding: 20px 0;
-            }
+            /* ensure clickable controls show pointer affordance */
+            .file-link,.btn,.close-btn{cursor:pointer}
 
-            .ascii-art {
-                font-size: 10px;
-                line-height: 1.2;
-                color: #00ff41;
-                white-space: pre;
-                margin: 20px 0;
-                text-shadow: 0 0 10px #00ff41;
-            }
+            .section{background:var(--glass);border-left:3px solid var(--accent);padding:16px;border-radius:6px;margin:18px 0}
+            .file-link{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:6px;border:1px solid rgba(0,255,65,0.12);background:linear-gradient(180deg,rgba(0,0,0,0.25),transparent);color:var(--accent);text-decoration:none;font-weight:700}
+            .file-link:hover{box-shadow:0 6px 30px rgba(0,255,65,0.06);transform:translateY(-2px)}
+            .file-size{color:var(--danger);font-weight:600}
 
-            .prompt {
-                color: #00ff41;
-            }
+            /* matrix canvas */
+            .matrix-bg{position:fixed;inset:0;z-index:0;opacity:0.12;pointer-events:none}
 
-            .line {
-                margin: 10px 0;
-                white-space: pre-wrap;
-                word-wrap: break-word;
-            }
+            /* modal / wizard */
+            .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:1200;padding:20px}
+            /* generic utility to hide non-modal elements reliably */
+            .hidden{ display: none !important; }
+            .modal.hidden{display:none}
+            .modal-inner{width:100%;max-width:760px;background:linear-gradient(180deg,rgba(0,20,0,0.6),rgba(0,0,0,0.6));border:1px solid rgba(0,255,65,0.08);padding:18px;border-radius:10px;box-shadow:0 10px 60px rgba(0,0,0,0.8);position:relative}
+            .modal-inner:focus{outline:2px solid rgba(0,255,65,0.12)}
+            .close-btn{position:absolute;right:12px;top:8px;background:none;border:0;color:var(--accent);font-size:22px;padding:8px;cursor:pointer}
 
-            .warning {
-                color: #ffaa00;
-            }
+            h2{font-size:18px;margin-bottom:6px}
+            .line{margin:8px 0}
+            .info{color:#9ff7ff}
+            .warning{color:var(--danger)}
 
-            .info {
-                color: #00d4ff;
-            }
+            .progress-steps{position:absolute;left:18px;top:14px;color:#99ffb8;font-size:13px}
 
-            .section {
-                margin: 30px 0;
-                padding: 15px;
-                border-left: 2px solid #00ff41;
-                background: rgba(0, 255, 65, 0.05);
-            }
+            .wizard-content{margin-top:26px;min-height:180px}
+            .wizard-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+            .btn{padding:8px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.02);background:transparent;color:var(--accent);cursor:pointer}
+            .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-dim));color:#021202;border:none}
+            .btn.secondary{background:transparent;border:1px solid rgba(0,255,65,0.12)}
+            .btn[disabled]{opacity:0.4;cursor:not-allowed}
 
-            .file-link {
-                color: #00ff41;
-                text-decoration: none;
-                display: inline-block;
-                margin: 20px 0;
-                padding: 5px 10px;
-                transition: all 0.3s;
-            }
+            /* scan progress */
+            .scan-wrap{background:#00130a;border-radius:8px;padding:14px;border:1px solid rgba(0,255,65,0.06)}
+            .scan-bar{height:12px;background:rgba(255,255,255,0.03);border-radius:6px;overflow:hidden}
+            .scan-bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent-dim),var(--accent));box-shadow:0 6px 18px rgba(0,255,65,0.08);transition:width 200ms linear}
 
-            .file-link:hover {
-                color: #00d4ff;
-                text-shadow: 0 0 10px #00d4ff;
-            }
+            /* inbox */
+            .inbox{background:#06120a;border-radius:8px;padding:10px;border:1px solid rgba(0,255,65,0.04);max-height:140px;overflow:auto}
+            .mail-item{padding:8px;border-bottom:1px dashed rgba(0,255,65,0.02)}
+            .code{display:inline-block;background:rgba(0,0,0,0.35);padding:6px 10px;border-radius:6px;color:#000;font-weight:800;background:linear-gradient(90deg,#dfffb8,#bfffb8)}
 
-            .file-size {
-                color: #ffaa00;
-                margin-left: 10px;
-            }
+            /* slider */
+            .human-slider{padding:10px}
+            input[type=range]{width:100%}
 
-            .matrix-bg {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                opacity: 0.1;
-                z-index: 0;
-                pointer-events: none;
-            }
+            /* typing */
+            .typing-challenge{display:flex;flex-direction:column;gap:8px}
+            .phrase{background:rgba(0,255,65,0.03);padding:10px;border-radius:6px;border:1px solid rgba(0,255,65,0.04);font-weight:700}
 
-            .hidden {
-                display: none;
-            }
+            /* quiz */
+            .quiz-q{margin:8px 0;padding:8px;border-radius:6px;background:rgba(0,255,65,0.02)}
 
-            .turnstile-container {
-                margin: 20px 0;
-                display: flex;
-                justify-content: center;
+            /* glitch popups */
+            .glitch{position:fixed;padding:8px 12px;border-radius:6px;background:rgba(255,120,0,0.12);color:var(--danger);border:1px solid rgba(255,120,0,0.16);backdrop-filter:blur(2px);z-index:1400;pointer-events:auto;animation:glitch 800ms steps(2) 3}
+            @keyframes glitch{0%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)}}
+
+            /* payoff video */
+            .payoff{position:fixed;inset:10px;display:flex;align-items:center;justify-content:center;z-index:1400}
+            .payoff video{width:100%;max-width:900px;border-radius:8px;box-shadow:0 20px 80px rgba(0,0,0,0.9)}
+
+            /* responsive */
+            @media(max-width:600px){.modal-inner{padding:14px}.ascii-art{font-size:9px}}
+
+            /* reduced motion */
+            @media (prefers-reduced-motion: reduce){
+                *{transition:none!important}
+                body::before, .glitch{animation:none}
             }
         </style>
-        <script
-            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-            defer
-        ></script>
     </head>
     <body>
-        <canvas class="matrix-bg" id="matrix"></canvas>
+        <canvas class="matrix-bg" id="matrix" aria-hidden="true"></canvas>
 
         <div class="container">
             <div class="header">
-                <div class="ascii-art" id="ascii-header"></div>
+                <h1 class="sr-only">DAIEBASHIR_LEAKS.sec</h1>
+                <pre class="ascii-art" id="ascii-header" aria-hidden="true">██████╗  █████╗ ██╗███████╗██████╗  █████╗ ███████╗██╗  ██╗██╗██████╗ 
+██╔══██╗██╔══██╗██║██╔════╝██╔══██╗██╔══██╗██╔════╝██║  ██║██║██╔══██╗
+██║  ██║███████║██║█████╗  ██████╔╝███████║███████╗███████║██║██████╔╝
+██║  ██║██╔══██║██║██╔══╝  ██╔══██╗██╔══██║╚════██║██╔══██║██║██╔══██╗
+██████╔╝██║  ██║██║███████╗██████╔╝██║  ██║███████║██║  ██║██║██║  ██║
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝
+                                                                      
+██╗     ███████╗ █████╗ ██╗  ██╗███████╗
+██║     ██╔════╝██╔══██╗██║ ██╔╝██╔════╝
+██║     █████╗  ███████║█████╔╝ ███████╗
+██║     ██╔══╝  ██╔══██║██╔═██╗ ╚════██║
+███████╗███████╗██║  ██║██║  ██╗███████║
+╚══════╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝</pre>
             </div>
 
-            <div class="section">
-                <a href="#" class="file-link" id="file-link"
-                    >epstein_leaks.zip</a
-                ><span class="file-size">[2.4GB]</span>
+            <div class="section" id="leaks-list">
+                <div class="line">Possible sensitive archives discovered — click a file to request verification:</div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+                    <a href="#" class="file-link" data-fname="epstein_leaks.zip" role="button" aria-haspopup="dialog" aria-controls="wizard">epstein_leaks.zip <span class="file-size">[2.4GB]</span></a>
+                    <a href="#" class="file-link" data-fname="report_archive.tar" role="button" aria-haspopup="dialog" aria-controls="wizard">report_archive.tar <span class="file-size">[1.1GB]</span></a>
+                    <a href="#" class="file-link" data-fname="board_minutes_2023.zip" role="button" aria-haspopup="dialog" aria-controls="wizard">board_minutes_2023.zip <span class="file-size">[580MB]</span></a>
+                    <a href="#" class="file-link" data-fname="internal_memos.pdf" role="button" aria-haspopup="dialog" aria-controls="wizard">internal_memos.pdf <span class="file-size">[420MB]</span></a>
+                </div>
+                <div class="line info">Restricted — verification required to access selected archive.</div>
             </div>
+        </div>
 
-            <div class="section hidden" id="security-check">
-                <div class="line">
-                    <span class="warning">Security verification required</span>
+        <!-- Modal wizard -->
+        <div id="wizard" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="wizard-title" aria-describedby="wizard-desc">
+            <div class="modal-inner" role="document" tabindex="-1">
+                <button class="close-btn" id="close-wizard" aria-label="Close verification">×</button>
+                <div class="progress-steps"><span id="step-current">1</span>/<span id="step-total">5</span></div>
+                <h2 id="wizard-title">SYSTEM VERIFICATION</h2>
+                <div id="wizard-desc" class="line">Restricted access detected. Complete staged identity verification to continue. All checks are performed locally for security.</div>
+
+                <div id="wizard-content" class="wizard-content" aria-live="polite">
+                    <!-- step content injected here -->
                 </div>
-                <div class="line">
-                    <span class="info"
-                        >Complete the challenge below to access files:</span
-                    >
-                </div>
-                <div class="turnstile-container">
-                    <div id="turnstile-widget"></div>
+
+                <div class="wizard-actions">
+                    <button id="prev-btn" class="btn secondary" disabled>Back</button>
+                    <button id="next-btn" class="btn primary" disabled>Next</button>
                 </div>
             </div>
         </div>
 
+        <!-- glitch container -->
+        <div id="glitch-container" aria-hidden="true"></div>
+
+        <!-- background audio (primary: compressed, fallback: full) -->
+            <audio id="bg-audio" autoplay loop playsinline preload="auto">
+            <source src="clubbed to death - Matrix soundtrack [pFS4zYWxzNA]-compressed.opus" type="audio/ogg; codecs=opus">
+            <source src="clubbed to death - Matrix soundtrack [pFS4zYWxzNA].opus" type="audio/ogg; codecs=opus">
+            Your browser does not support embedded audio.
+        </audio>
+
+        <!-- payoff video (hidden until final) -->
+         <div id="payoff-wrap" class="payoff hidden" aria-hidden="true">
+             <video id="payoff-video" controls playsinline preload="metadata">
+                <source src="promo_reel.mp4" type="video/mp4">
+                Your browser does not support embedded video.
+            </video>
+        </div>
+
         <script>
-            // Set ASCII art header
-            document.getElementById("ascii-header").textContent =
-                "██████╗  █████╗ ██╗███████╗██████╗  █████╗ ███████╗██╗  ██╗██╗██████╗ \n██╔══██╗██╔══██╗██║██╔════╝██╔══██╗██╔══██╗██╔════╝██║  ██║██║██╔══██╗\n██║  ██║███████║██║█████╗  ██████╔╝███████║███████╗███████║██║██████╔╝\n██║  ██║██╔══██║██║██╔══╝  ██╔══██╗██╔══██║╚════██║██╔══██║██║██╔══██╗\n██████╔╝██║  ██║██║███████╗██████╔╝██║  ██║███████║██║  ██║██║██║  ██║\n╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝\n                                                                      \n██╗     ███████╗ █████╗ ██╗  ██╗███████╗\n██║     ██╔════╝██╔══██╗██║ ██╔╝██╔════╝\n██║     █████╗  ███████║█████╔╝ ███████╗\n██║     ██╔══╝  ██╔══██║██╔═██╗ ╚════██║\n███████╗███████╗██║  ██║██║  ██╗███████║\n╚══════╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝";
+            // Basic helpers
+            const $ = (s,root=document)=>root.querySelector(s);
+            const $$ = (s,root=document)=>Array.from(root.querySelectorAll(s));
 
-            // Matrix background effect
-            const canvas = document.getElementById("matrix");
-            const ctx = canvas.getContext("2d");
+            // Matrix animation (requestAnimationFrame, pauses on hidden)
+            (function matrix(){
+                const canvas = document.getElementById('matrix');
+                const ctx = canvas.getContext('2d');
+                const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+                const charArray=chars.split('');
+                const fontSize = 14;
+                let columns = 0;
+                let drops = [];
+                let running = false;
+                const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+                function resize(){
+                    // support high DPI displays by scaling canvas with devicePixelRatio
+                    const dpr = Math.max(1, window.devicePixelRatio || 1);
+                    canvas.width = Math.floor(window.innerWidth * dpr);
+                    canvas.height = Math.floor(window.innerHeight * dpr);
+                    canvas.style.width = window.innerWidth + 'px';
+                    canvas.style.height = window.innerHeight + 'px';
+                    ctx.setTransform(dpr,0,0,dpr,0,0);
+                    columns = Math.floor((canvas.width / dpr) / fontSize);
+                    drops = new Array(columns).fill(1);
+                }
 
-            const chars =
-                "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
-            const charArray = chars.split("");
-            const fontSize = 14;
-            const columns = canvas.width / fontSize;
-            const drops = [];
+                function draw(){
+                    if (prefersReduced) {
+                        ctx.clearRect(0,0,canvas.width,canvas.height);
+                        return;
+                    }
+                    const dpr = Math.max(1, window.devicePixelRatio || 1);
+                    const w = canvas.width / dpr;
+                    const h = canvas.height / dpr;
+                    // draw using logical CSS pixels; ctx is scaled to device pixels in resize()
+                    ctx.fillStyle = 'rgba(0,6,0,0.06)'; ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#00ff41'; ctx.font = fontSize + 'px monospace';
+                    for (let i=0;i<drops.length;i++){
+                        const text = charArray[Math.floor(Math.random()*charArray.length)];
+                        ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+                        if (drops[i]*fontSize > h && Math.random()>0.975) drops[i]=0;
+                        drops[i]++;
+                    }
+                }
 
-            for (let x = 0; x < columns; x++) {
-                drops[x] = 1;
+                let rafId = null;
+                function loop(){ draw(); rafId = requestAnimationFrame(loop); }
+
+                function start(){ if (!running && !prefersReduced){ running=true; loop(); }}
+                function stop(){ running=false; if (rafId) cancelAnimationFrame(rafId); rafId=null; }
+
+                window.addEventListener('resize', resize);
+                document.addEventListener('visibilitychange', ()=>{ document.hidden ? stop() : start(); });
+                // ensure canvas is sized correctly on load
+                resize(); start();
+            })();
+
+            // Wizard state
+            const totalSteps = 5;
+            const state = {
+                step:0,
+                passed: new Array(totalSteps).fill(false),
+                otp:{code:null,expires:0,attempts:3,cooldown:0,resendAvailable:true,interval:null},
+                typing:{phrase:'NEVER_TRUST_THE_CLOUD',attempts:2,timer:null,timeLeft:0},
+                quiz:{attempts:2},
+                glitchTimer:null,
+            };
+
+            // tracked timers/RAFs to avoid stale callbacks between runs
+            const _trackedTimers = new Set();
+            const _trackedRafs = new Set();
+            let _lastFocusedBeforeOpen = null;
+
+            function trackTimer(id){ if (id != null) _trackedTimers.add(id); return id; }
+            function clearTrackedTimers(){ for (const id of _trackedTimers){ try{ clearTimeout(id); clearInterval(id); }catch(e){} } _trackedTimers.clear(); }
+            function trackRaf(id){ if (id != null) _trackedRafs.add(id); return id; }
+            function clearTrackedRafs(){ for (const id of _trackedRafs){ try{ cancelAnimationFrame(id); }catch(e){} } _trackedRafs.clear(); }
+
+            function resetState(){
+                // run any per-step cleanup and clear tracked timers/rafs
+                try{ cleanupStep(); }catch(e){}
+                clearTrackedTimers(); clearTrackedRafs();
+                // clear any named intervals/timeouts
+                if (state.otp.interval){ try{ clearInterval(state.otp.interval); }catch(e){} state.otp.interval = null; }
+                state.otp.code = null; state.otp.expires = 0; state.otp.attempts = 3; state.otp.resendAvailable = true;
+                if (state.typing.timer){ try{ clearInterval(state.typing.timer); }catch(e){} state.typing.timer = null; }
+                state.typing.attempts = 2; state.typing.timeLeft = 0;
+                state.quiz.attempts = 2;
+                // stop visual noise
+                try{ stopGlitches(); }catch(e){}
             }
 
-            function drawMatrix() {
-                ctx.fillStyle = "rgba(10, 10, 10, 0.05)";
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // UI refs
+            const fileLinks = $$('.file-link');
+            const wizard = $('#wizard');
+            const modalInner = wizard.querySelector('.modal-inner');
+            const wizardContent = $('#wizard-content');
+            const stepCurrent = $('#step-current');
+            const stepTotal = $('#step-total');
+            const prevBtn = $('#prev-btn');
+            const nextBtn = $('#next-btn');
+            const closeBtn = $('#close-wizard');
+            const glitchContainer = $('#glitch-container');
+            const payoffWrap = $('#payoff-wrap');
+            const payoffVideo = $('#payoff-video');
 
-                ctx.fillStyle = "#00ff41";
-                ctx.font = fontSize + "px monospace";
+            stepTotal.textContent = String(totalSteps);
 
-                for (let i = 0; i < drops.length; i++) {
-                    const text =
-                        charArray[Math.floor(Math.random() * charArray.length)];
-                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            // track last clicked file link so focus can be restored
+            let _lastClickedFileLink = null;
 
-                    if (
-                        drops[i] * fontSize > canvas.height &&
-                        Math.random() > 0.975
-                    ) {
-                        drops[i] = 0;
-                    }
-                    drops[i]++;
+            // Focus trap inside modal
+            function trapFocus(e){
+                if (!wizard.classList.contains('hidden')){
+                    const focusable = $$('a[href],button:not([disabled]),input,textarea,select,[tabindex]:not([tabindex="-1"])', wizard).filter(el=>el.offsetParent!==null);
+                    if (!focusable.length) return;
+                    const first = focusable[0]; const last = focusable[focusable.length-1];
+                    if (e.key === 'Tab'){
+                        if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+                        else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+                    } else if (e.key === 'Escape'){
+                        e.preventDefault(); closeWizard(); }
                 }
             }
 
-            setInterval(drawMatrix, 35);
+            function openWizard(){
+                // remember where focus was so we can restore it on close
+                _lastFocusedBeforeOpen = (document.activeElement && document.activeElement instanceof HTMLElement) ? document.activeElement : null;
+                // clear any leftover timers/raf from previous runs
+                resetState();
+                wizard.classList.remove('hidden');
+                wizard.setAttribute('aria-hidden','false');
+                state.step = 0; state.passed.fill(false);
+                renderStep();
+                // focus the modal container for accessibility
+                modalInner.focus();
+                document.addEventListener('keydown', trapFocus);
+                startGlitches();
+            }
 
-            window.addEventListener("resize", () => {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            });
+            function closeWizard(){
+                wizard.classList.add('hidden'); wizard.setAttribute('aria-hidden','true');
+                cleanupStep(); document.removeEventListener('keydown', trapFocus);
+                stopGlitches(); payoffWrap.classList.add('hidden'); payoffWrap.setAttribute('aria-hidden','true');
+                // pause video if playing
+                try{ payoffVideo.pause(); }catch(e){}
+                // restore previous focus if possible
+                try{
+                    if (_lastFocusedBeforeOpen && typeof _lastFocusedBeforeOpen.focus === 'function'){
+                        _lastFocusedBeforeOpen.focus();
+                    } else if (_lastClickedFileLink && typeof _lastClickedFileLink.focus === 'function'){
+                        _lastClickedFileLink.focus();
+                    } else {
+                        // fallback to first file link
+                        const first = document.querySelector('.file-link'); if (first) first.focus();
+                    }
+                }catch(e){ try{ const first = document.querySelector('.file-link'); if (first) first.focus(); }catch(e){} }
+                _lastFocusedBeforeOpen = null;
+                // clear any leftover timers/rafs
+                resetState();
+            }
 
-            // Show security check when file link is clicked
-            document
-                .getElementById("file-link")
-                .addEventListener("click", (e) => {
-                    e.preventDefault();
-                    const securityCheck =
-                        document.getElementById("security-check");
-                    securityCheck.classList.remove("hidden");
+            // attach click handlers to each discovered file
+            fileLinks.forEach(el=>{ el.addEventListener('click', (e)=>{ e.preventDefault(); _lastClickedFileLink = el; openWizard(); }); });
+            closeBtn.addEventListener('click', closeWizard);
 
-                    // Render Turnstile widget when section becomes visible
-                    turnstile.ready(() => {
-                        turnstile.render("#turnstile-widget", {
-                            sitekey: "0x4AAAAAACWc9NBGP0Ho3RtZ",
-                            theme: "dark",
-                            size: "normal",
-                        });
-                    });
+            prevBtn.addEventListener('click', ()=>{ if (state.step>0){ cleanupStep(); state.step--; renderStep(); } });
+            nextBtn.addEventListener('click', ()=>{ if (!state.passed[state.step]) return; cleanupStep(); if (state.step < totalSteps-1){ state.step++; renderStep(); } else { runFinalScanAndPayoff(); } });
+
+            // render step content
+            let activeCleanup = null;
+            function cleanupStep(){ if (typeof activeCleanup === 'function') try{ activeCleanup(); }catch(e){} activeCleanup = null; }
+
+            function renderStep(){
+                stepCurrent.textContent = String(state.step+1);
+                prevBtn.disabled = state.step===0;
+                nextBtn.disabled = !state.passed[state.step];
+                wizardContent.innerHTML = '';
+
+                switch(state.step){
+                    case 0: renderScanStep(); break;
+                    case 1: renderOtpStep(); break;
+                    case 2: renderSliderStep(); break;
+                    case 3: renderTypingStep(); break;
+                    case 4: renderQuizStep(); break;
+                }
+            }
+
+            // Step 0: progress scan timer
+            function renderScanStep(){
+                const wrap = document.createElement('div'); wrap.className='scan-wrap';
+                wrap.innerHTML = `<div class="line">Initializing system scan...</div><div style="height:8px"></div><div class="scan-bar" aria-hidden="true"><i></i></div><div class="line info" style="margin-top:10px">Please wait while integrity check completes.</div>`;
+                wizardContent.appendChild(wrap);
+                const bar = wrap.querySelector('.scan-bar > i');
+                let start = performance.now(); const duration = 4800; // 4.8s
+                let raf = null;
+                function tick(now){ const pct = Math.min(1,(now-start)/duration); bar.style.width = (pct*100)+'%'; if (pct<1) raf = requestAnimationFrame(tick); else { state.passed[0]=true; nextBtn.disabled=false; activeCleanup=null; }}
+                raf = requestAnimationFrame(tick);
+                activeCleanup = ()=>{ if (raf) cancelAnimationFrame(raf); };
+            }
+
+            // Step 1: fake OTP inbox
+            function renderOtpStep(){
+                const container = document.createElement('div');
+                container.innerHTML = `
+                    <div class="line">A one-time passcode has been delivered to your secure inbox. Expires in <span id="otp-count">45</span>s</div>
+                    <div class="inbox" id="fake-inbox" role="list" aria-label="Fake inbox"></div>
+                    <div style="height:8px"></div>
+                    <label class="line">Enter code: <input id="otp-input" type="text" inputmode="numeric" maxlength="6" style="padding:8px;margin-left:8px;border-radius:6px;background:#00150a;border:1px solid rgba(0,255,65,0.06);color:var(--accent)" /></label>
+                    <div style="display:flex;gap:8px;margin-top:8px"><button id="otp-submit" class="btn primary">Submit</button><button id="otp-resend" class="btn secondary">Resend</button><div id="otp-feedback" class="line" style="margin-left:8px"></div></div>
+                `;
+                wizardContent.appendChild(container);
+
+                const inbox = $('#fake-inbox', container);
+                const otpCount = $('#otp-count', container);
+                const otpInput = $('#otp-input', container);
+                const otpSubmit = $('#otp-submit', container);
+                const otpResend = $('#otp-resend', container);
+                const otpFeedback = $('#otp-feedback', container);
+
+                function generate(){
+                    const arr = new Uint32Array(1); window.crypto.getRandomValues(arr); const code = String((arr[0] % 900000) + 100000);
+                    state.otp.code = code; state.otp.expires = Date.now() + 45000; state.otp.attempts = 3; state.otp.resendAvailable=false;
+                    // show fake mail item
+                    const mail = document.createElement('div'); mail.className='mail-item'; mail.innerHTML = `<div style="font-size:12px;color:#9ff7ff">From: auth@matrix.local</div><div style="margin-top:6px">Your verification code: <span class="code" role="text">${code}</span></div>`;
+                    inbox.prepend(mail);
+                    // start countdown
+                    if (state.otp.interval) clearInterval(state.otp.interval);
+                    state.otp.interval = setInterval(()=>{ const remain = Math.max(0, Math.ceil((state.otp.expires - Date.now())/1000)); otpCount.textContent = String(remain); if (remain<=0){ clearInterval(state.otp.interval); otpFeedback.textContent='Code expired. Use resend.'; otpResend.disabled=false; state.otp.resendAvailable=true; } }, 250);
+                    // resend cooldown (tracked so it won't leak between runs)
+                    otpResend.disabled = true; trackTimer(setTimeout(()=>{ otpResend.disabled=false; state.otp.resendAvailable=true; }, 5000));
+                }
+
+                generate(); otpInput.focus();
+
+                otpSubmit.addEventListener('click', ()=>{
+                    const val = (otpInput.value||'').trim(); if (!val){ otpFeedback.textContent='Enter the 6-digit code.'; return; }
+                    if (Date.now() > state.otp.expires){ otpFeedback.textContent='Code expired. Click resend.'; return; }
+                    if (val === state.otp.code){ state.passed[1]=true; nextBtn.disabled=false; otpFeedback.textContent='Code accepted.'; } else { state.otp.attempts--; if (state.otp.attempts>0){ otpFeedback.textContent=`Incorrect. Attempts left: ${state.otp.attempts}`; } else { otpFeedback.textContent='Too many attempts. Cooling down...'; otpSubmit.disabled=true; otpResend.disabled=true; trackTimer(setTimeout(()=>{ otpSubmit.disabled=false; generate(); otpFeedback.textContent='New code sent.'; }, 10000)); } }
                 });
+
+                otpResend.addEventListener('click', ()=>{ if (!state.otp.resendAvailable) return; generate(); otpFeedback.textContent='Resent.'; otpInput.value=''; otpInput.focus(); });
+
+                activeCleanup = ()=>{ if (state.otp.interval) clearInterval(state.otp.interval); };
+            }
+
+            // Step 2: humanity slider
+            function renderSliderStep(){
+                const wrap = document.createElement('div'); wrap.className='human-slider';
+                wrap.innerHTML = `<div class="line">Prove humanity: slide to 100% and hold briefly.</div><input id="human-slider" type="range" min="0" max="100" value="0" /><div class="line" id="human-feedback"></div>`;
+                wizardContent.appendChild(wrap);
+                const slider = $('#human-slider', wrap); const feedback = $('#human-feedback', wrap);
+                let holdTimer = null;
+                slider.addEventListener('input',(e)=>{ feedback.textContent = `Progress: ${slider.value}%`; if (parseInt(slider.value,10)===100){ holdTimer = trackTimer(setTimeout(()=>{ state.passed[2]=true; nextBtn.disabled=false; feedback.textContent='Humanity confirmed.'; }, 600)); } else { if (holdTimer){ clearTimeout(holdTimer); holdTimer=null; } }
+                });
+                // keyboard support is native for range; provide extra keyboard hint
+                feedback.textContent='Use arrow keys or drag. Press End to jump to 100.';
+                activeCleanup = ()=>{ if (holdTimer) clearTimeout(holdTimer); };
+            }
+
+            // Step 3: typing challenge
+            function renderTypingStep(){
+                const wrap = document.createElement('div'); wrap.className='typing-challenge';
+                const phrase = state.typing.phrase;
+                wrap.innerHTML = `<div class="line">Type the following phrase exactly (case-sensitive) within <span id="typing-time">20</span>s:</div><div class="phrase" id="target-phrase">${phrase}</div><input id="typing-input" type="text" aria-label="Typing challenge input" style="padding:10px;border-radius:6px;background:#00150a;border:1px solid rgba(0,255,65,0.04);color:var(--accent)" /><div style="display:flex;gap:8px"><button id="typing-start" class="btn primary">Start</button><button id="typing-submit" class="btn secondary" disabled>Submit</button><div id="typing-feedback" class="line"></div></div>`;
+                wizardContent.appendChild(wrap);
+                const timeEl = $('#typing-time', wrap); const input = $('#typing-input', wrap); const startBtn = $('#typing-start', wrap); const submitBtn = $('#typing-submit', wrap); const feedback = $('#typing-feedback', wrap);
+                let timer = null; let timeLeft = 20;
+                function tick(){ timeLeft--; timeEl.textContent = String(timeLeft); if (timeLeft<=0){ clearInterval(timer); feedback.textContent='Time expired.'; submitBtn.disabled=true; startBtn.disabled=false; state.typing.attempts--; if (state.typing.attempts<=0){ feedback.textContent='Attempts exhausted. Wait 12s to retry.'; trackTimer(setTimeout(()=>{ state.typing.attempts=2; feedback.textContent='You may try again.'; },12000)); } } }
+
+                startBtn.addEventListener('click', ()=>{ startBtn.disabled=true; submitBtn.disabled=false; input.value=''; input.focus(); timeLeft=20; timeEl.textContent=String(timeLeft); timer = trackTimer(setInterval(tick,1000)); });
+                submitBtn.addEventListener('click', ()=>{ clearInterval(timer); const val = input.value || ''; if (val === phrase){ state.passed[3]=true; nextBtn.disabled=false; feedback.textContent='Correct.'; } else { state.typing.attempts--; feedback.textContent=`Incorrect. Attempts left: ${state.typing.attempts}`; if (state.typing.attempts<=0){ feedback.textContent='No attempts left. Cooling down 12s.'; submitBtn.disabled=true; trackTimer(setTimeout(()=>{ state.typing.attempts=2; feedback.textContent='Retry available.'; startBtn.disabled=false; },12000)); } else { startBtn.disabled=false; } } });
+
+                activeCleanup = ()=>{ if (timer) clearInterval(timer); };
+            }
+
+            // Step 4: absurd system quiz
+            function renderQuizStep(){
+                const qData = [
+                    {q:'Which protocol is imaginary?', opts:['HTTP','SMTP','FOO-TCP'], a:2},
+                    {q:'Select the true statement:', opts:['The matrix breathes','Packets dream','Clouds taste like bytes'], a:1},
+                    {q:'Best way to load secrets?', opts:['/stash','/brew','/nowhere'], a:2}
+                ];
+                const wrap = document.createElement('div'); wrap.className='quiz';
+                wrap.innerHTML = `<div class="line">Answer at least 2/3 to pass:</div><form id="quiz-form"></form><div style="margin-top:8px"><button id="quiz-submit" class="btn primary">Submit</button><div id="quiz-feedback" class="line"></div></div>`;
+                wizardContent.appendChild(wrap);
+                const form = $('#quiz-form', wrap); qData.forEach((qd,idx)=>{ const div = document.createElement('div'); div.className='quiz-q'; div.innerHTML = `<div style="font-weight:700">Q${idx+1}: ${qd.q}</div>` + qd.opts.map((o,i)=>`<label style="display:block;margin-top:6px"><input type="radio" name="q${idx}" value="${i}" /> ${o}</label>`).join(''); form.appendChild(div); });
+                const submit = $('#quiz-submit', wrap); const feedback = $('#quiz-feedback', wrap);
+                submit.addEventListener('click', (e)=>{ e.preventDefault(); const data = new FormData(form); let correct=0; for (let i=0;i<qData.length;i++){ const v = data.get('q'+i); if (v!==null && Number(v)===qData[i].a) correct++; }
+                    if (correct>=2){ state.passed[4]=true; nextBtn.disabled=false; feedback.textContent=`Passed (${correct}/3).`;} else { state.quiz.attempts--; if (state.quiz.attempts>0){ feedback.textContent=`Failed (${correct}/3). Attempts left: ${state.quiz.attempts}`; } else { feedback.textContent='Failed too many times. Cooling down 12s.'; submit.disabled=true; trackTimer(setTimeout(()=>{ state.quiz.attempts=2; submit.disabled=false; feedback.textContent='Retry available.'; },12000)); } }
+                });
+                activeCleanup = ()=>{};
+            }
+
+            // Final scan and payoff
+            function runFinalScanAndPayoff(){
+                wizardContent.innerHTML = `<div class="line">Finalizing access... performing final scan.</div><div style="height:8px"></div><div class="scan-bar" aria-hidden="true"><i></i></div>`;
+                const bar = wizardContent.querySelector('.scan-bar > i'); let start=performance.now(); const duration=2600; function tick(now){ const pct = Math.min(1,(now-start)/duration); bar.style.width=(pct*100)+'%'; if (pct<1) trackRaf(requestAnimationFrame(tick)); else { // show payoff
+                        wizard.classList.add('hidden'); payoffWrap.classList.remove('hidden'); payoffWrap.setAttribute('aria-hidden','false'); try{ payoffVideo.play().catch(()=>{}); }catch(e){}
+                        // attempt fullscreen at reveal/end of payoff
+                        try{
+                            const p = payoffVideo;
+                            if (p.requestFullscreen){ p.requestFullscreen().catch(()=>{}); } else if (p.webkitRequestFullscreen){ p.webkitRequestFullscreen(); } else if (p.msRequestFullscreen){ p.msRequestFullscreen(); }
+                        }catch(e){}
+                    } }
+                trackRaf(requestAnimationFrame(tick));
+            }
+
+            // Glitch popups with mandatory timed alert behavior
+            // Each spawned glitch will include a countdown that must be clicked before timeout.
+            function spawnGlitch(){
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                const g = document.createElement('div'); g.className='glitch';
+                const texts = ['WARNING: Integrity check failed','GLITCH: 0xDEADBEEF','ALERT: packet loss detected','INTRUSION: simulated'];
+                // show dynamic alert text and countdown
+                const text = texts[Math.floor(Math.random()*texts.length)];
+                const msg = document.createElement('span'); msg.textContent = text + ' — Click to acknowledge (';
+                const count = document.createElement('strong'); count.textContent = '6'; count.style.margin='0 4px';
+                const closeLabel = document.createElement('span'); closeLabel.textContent = 's)';
+                msg.appendChild(count); msg.appendChild(closeLabel);
+                g.appendChild(msg);
+
+                // position
+                const x = Math.random()*(window.innerWidth-220);
+                const y = 60 + Math.random()*(window.innerHeight-160);
+                g.style.left = x+'px'; g.style.top = y+'px';
+
+                // clicking acknowledges alert
+                let acknowledged = false;
+                function acknowledge(){ acknowledged = true; try{ g.remove(); }catch(e){} }
+                g.addEventListener('click', (e)=>{ e.stopPropagation(); acknowledge(); });
+
+                glitchContainer.appendChild(g);
+
+                // countdown timer; if it reaches zero without acknowledgement, perform full reset (close wizard and reset state)
+                let t = 6; const interval = setInterval(()=>{
+                    t--; count.textContent = String(t);
+                    if (acknowledged){ clearInterval(interval); return; }
+                    if (t<=0){ clearInterval(interval); // timeout: reset session as if page refreshed
+                        try{ // close wizard and fully reset state
+                            cleanupStep(); stopGlitches(); wizard.classList.add('hidden'); wizard.setAttribute('aria-hidden','true'); payoffWrap.classList.add('hidden'); payoffWrap.setAttribute('aria-hidden','true');
+                        }catch(e){}
+                        // force a full local reset by clearing tracked timers and reloading initial state variables
+                        resetState();
+                    }
+                }, 1000);
+
+                // auto-remove after a while if acknowledged
+                setTimeout(()=>{ try{ if (g.parentNode) g.remove(); }catch(e){} }, 9000);
+            }
+
+            function startGlitches(){ stopGlitches(); state.glitchTimer = setInterval(()=>{ spawnGlitch(); }, 9000 + Math.random()*4000); }
+            function stopGlitches(){ if (state.glitchTimer) clearInterval(state.glitchTimer); state.glitchTimer=null; Array.from(glitchContainer.children).forEach(c=>c.remove()); }
+
+            // initial
+            (function(){ document.addEventListener('visibilitychange', ()=>{ if (document.hidden) stopGlitches(); else if (!wizard.classList.contains('hidden')) startGlitches(); });
+                // ensure Escape closes modal even if focus is trapped; central handler
+                document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape' && !wizard.classList.contains('hidden')){ e.preventDefault(); closeWizard(); } });
+            })();
         </script>
     </body>
 </html>
