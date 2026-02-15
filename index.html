@@ -143,10 +143,13 @@
             <div class="section" id="leaks-list">
                 <div class="line">Possible sensitive archives discovered — click a file to request verification:</div>
                 <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-                    <a href="#" class="file-link" data-fname="epstein_leaks.zip" role="button" aria-haspopup="dialog" aria-controls="wizard">epstein_leaks.zip <span class="file-size">[2.4GB]</span></a>
-                    <a href="#" class="file-link" data-fname="report_archive.tar" role="button" aria-haspopup="dialog" aria-controls="wizard">report_archive.tar <span class="file-size">[1.1GB]</span></a>
-                    <a href="#" class="file-link" data-fname="board_minutes_2023.zip" role="button" aria-haspopup="dialog" aria-controls="wizard">board_minutes_2023.zip <span class="file-size">[580MB]</span></a>
-                    <a href="#" class="file-link" data-fname="internal_memos.pdf" role="button" aria-haspopup="dialog" aria-controls="wizard">internal_memos.pdf <span class="file-size">[420MB]</span></a>
+                    <a href="#" class="file-link" data-fname="winscp.ini" role="button" aria-haspopup="dialog" aria-controls="wizard">winscp.ini <span class="file-size">[45KB]</span></a>
+                    <a href="#" class="file-link" data-fname="22m_url_login_pass_satanic_cloud.txt" role="button" aria-haspopup="dialog" aria-controls="wizard">22m_url_login_pass_satanic_cloud.txt <span class="file-size">[1.5GB]</span></a>
+                    <a href="#" class="file-link" data-fname="id_rsa" role="button" aria-haspopup="dialog" aria-controls="wizard">id_rsa <span class="file-size">[1.7KB]</span></a>
+                    <a href="#" class="file-link" data-fname="tumbler_ridge_incident_logs.sql" role="button" aria-haspopup="dialog" aria-controls="wizard">tumbler_ridge_incident_logs.sql <span class="file-size">[320MB]</span></a>
+                    <a href="#" class="file-link" data-fname="minnesota_fraud_emails.mbox" role="button" aria-haspopup="dialog" aria-controls="wizard">minnesota_fraud_emails.mbox <span class="file-size">[890MB]</span></a>
+                    <a href="#" class="file-link" data-fname="tiktok_addictive_algo_source.tar.gz" role="button" aria-haspopup="dialog" aria-controls="wizard">tiktok_addictive_algo_source.tar.gz <span class="file-size">[2.3GB]</span></a>
+                    <a href="#" class="file-link" data-fname="templeos_terry_davis_full_archive.7z" role="button" aria-haspopup="dialog" aria-controls="wizard">templeos_terry_davis_full_archive.7z <span class="file-size">[800GB]</span></a>
                 </div>
                 <div class="line info">Restricted — verification required to access selected archive.</div>
             </div>
@@ -175,9 +178,8 @@
         <div id="glitch-container" aria-hidden="true"></div>
 
         <!-- background audio (primary: compressed, fallback: full) -->
-            <audio id="bg-audio" autoplay loop playsinline preload="auto">
-            <source src="clubbed to death - Matrix soundtrack [pFS4zYWxzNA]-compressed.opus" type="audio/ogg; codecs=opus">
-            <source src="clubbed to death - Matrix soundtrack [pFS4zYWxzNA].opus" type="audio/ogg; codecs=opus">
+            <audio id="bg-audio" autoplay playsinline preload="auto">
+            <source src="clubbed to death.opus" type="audio/ogg; codecs=opus">
             Your browser does not support embedded audio.
         </audio>
 
@@ -201,9 +203,12 @@
                 const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
                 const charArray=chars.split('');
                 const fontSize = 14;
+                const fallSpeedRowsPerSec = 12;
                 let columns = 0;
                 let drops = [];
+                let columnSpeeds = [];
                 let running = false;
+                let lastFrameTs = 0;
                 const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
                 function resize(){
@@ -215,14 +220,19 @@
                     canvas.style.height = window.innerHeight + 'px';
                     ctx.setTransform(dpr,0,0,dpr,0,0);
                     columns = Math.floor((canvas.width / dpr) / fontSize);
-                    drops = new Array(columns).fill(1);
+                    const logicalHeight = canvas.height / dpr;
+                    drops = Array.from({ length: columns }, () => Math.random() * (logicalHeight / fontSize));
+                    columnSpeeds = Array.from({ length: columns }, () => 0.7 + Math.random() * 0.8);
                 }
 
-                function draw(){
+                function draw(frameTs){
                     if (prefersReduced) {
                         ctx.clearRect(0,0,canvas.width,canvas.height);
                         return;
                     }
+                    const dtMs = lastFrameTs ? Math.min(64, frameTs - lastFrameTs) : 16;
+                    lastFrameTs = frameTs;
+                    const dropStep = (fallSpeedRowsPerSec * dtMs) / 1000;
                     const dpr = Math.max(1, window.devicePixelRatio || 1);
                     const w = canvas.width / dpr;
                     const h = canvas.height / dpr;
@@ -232,16 +242,16 @@
                     for (let i=0;i<drops.length;i++){
                         const text = charArray[Math.floor(Math.random()*charArray.length)];
                         ctx.fillText(text, i*fontSize, drops[i]*fontSize);
-                        if (drops[i]*fontSize > h && Math.random()>0.975) drops[i]=0;
-                        drops[i]++;
+                        if (drops[i]*fontSize > h && Math.random()>0.975) drops[i] = -(Math.random() * 20);
+                        drops[i] += dropStep * columnSpeeds[i];
                     }
                 }
 
                 let rafId = null;
-                function loop(){ draw(); rafId = requestAnimationFrame(loop); }
+                function loop(ts){ draw(ts); rafId = requestAnimationFrame(loop); }
 
-                function start(){ if (!running && !prefersReduced){ running=true; loop(); }}
-                function stop(){ running=false; if (rafId) cancelAnimationFrame(rafId); rafId=null; }
+                function start(){ if (!running && !prefersReduced){ running=true; lastFrameTs = 0; loop(performance.now()); }}
+                function stop(){ running=false; lastFrameTs = 0; if (rafId) cancelAnimationFrame(rafId); rafId=null; }
 
                 window.addEventListener('resize', resize);
                 document.addEventListener('visibilitychange', ()=>{ document.hidden ? stop() : start(); });
@@ -258,6 +268,7 @@
                 typing:{phrase:'NEVER_TRUST_THE_CLOUD',attempts:2,timer:null,timeLeft:0},
                 quiz:{attempts:2},
                 glitchTimer:null,
+                alertActive:false,
             };
 
             // tracked timers/RAFs to avoid stale callbacks between runs
@@ -280,6 +291,7 @@
                 if (state.typing.timer){ try{ clearInterval(state.typing.timer); }catch(e){} state.typing.timer = null; }
                 state.typing.attempts = 2; state.typing.timeLeft = 0;
                 state.quiz.attempts = 2;
+                state.alertActive = false;
                 // stop visual noise
                 try{ stopGlitches(); }catch(e){}
             }
@@ -297,6 +309,7 @@
             const glitchContainer = $('#glitch-container');
             const payoffWrap = $('#payoff-wrap');
             const payoffVideo = $('#payoff-video');
+            const bgAudio = $('#bg-audio');
 
             stepTotal.textContent = String(totalSteps);
 
@@ -355,11 +368,36 @@
             }
 
             // attach click handlers to each discovered file
-            fileLinks.forEach(el=>{ el.addEventListener('click', (e)=>{ e.preventDefault(); _lastClickedFileLink = el; openWizard(); }); });
+            fileLinks.forEach(el=>{ el.addEventListener('click', (e)=>{ e.preventDefault(); _lastClickedFileLink = el; try { if (bgAudio) bgAudio.play().catch(()=>{}); } catch (err) {} openWizard(); }); });
             closeBtn.addEventListener('click', closeWizard);
 
-            prevBtn.addEventListener('click', ()=>{ if (state.step>0){ cleanupStep(); state.step--; renderStep(); } });
-            nextBtn.addEventListener('click', ()=>{ if (!state.passed[state.step]) return; cleanupStep(); if (state.step < totalSteps-1){ state.step++; renderStep(); } else { runFinalScanAndPayoff(); } });
+            function tryEnterFullscreen(){
+                try {
+                    if (payoffWrap.requestFullscreen) return payoffWrap.requestFullscreen();
+                    if (payoffVideo.requestFullscreen) return payoffVideo.requestFullscreen();
+                    if (payoffVideo.webkitRequestFullscreen) return payoffVideo.webkitRequestFullscreen();
+                    if (payoffVideo.msRequestFullscreen) return payoffVideo.msRequestFullscreen();
+                } catch (e) {}
+                return null;
+            }
+
+            prevBtn.addEventListener('click', ()=>{
+                if (state.alertActive) return;
+                if (state.step>0){ cleanupStep(); state.step--; renderStep(); }
+            });
+            nextBtn.addEventListener('click', ()=>{
+                if (state.alertActive) return;
+                if (!state.passed[state.step]) return;
+                cleanupStep();
+                if (state.step < totalSteps-1){
+                    state.step++;
+                    renderStep();
+                } else {
+                    // Try fullscreen within user gesture for better compatibility.
+                    tryEnterFullscreen();
+                    runFinalScanAndPayoff();
+                }
+            });
 
             // render step content
             let activeCleanup = null;
@@ -490,7 +528,9 @@
             function runFinalScanAndPayoff(){
                 wizardContent.innerHTML = `<div class="line">Finalizing access... performing final scan.</div><div style="height:8px"></div><div class="scan-bar" aria-hidden="true"><i></i></div>`;
                 const bar = wizardContent.querySelector('.scan-bar > i'); let start=performance.now(); const duration=2600; function tick(now){ const pct = Math.min(1,(now-start)/duration); bar.style.width=(pct*100)+'%'; if (pct<1) trackRaf(requestAnimationFrame(tick)); else { // show payoff
-                        wizard.classList.add('hidden'); payoffWrap.classList.remove('hidden'); payoffWrap.setAttribute('aria-hidden','false'); try{ payoffVideo.play().catch(()=>{}); }catch(e){}
+                        wizard.classList.add('hidden'); payoffWrap.classList.remove('hidden'); payoffWrap.setAttribute('aria-hidden','false');
+                        try { if (bgAudio) bgAudio.pause(); } catch (e) {}
+                        try{ payoffVideo.play().catch(()=>{}); }catch(e){}
                         // attempt fullscreen at reveal/end of payoff
                         try{
                             const p = payoffVideo;
@@ -504,6 +544,9 @@
             // Each spawned glitch will include a countdown that must be clicked before timeout.
             function spawnGlitch(){
                 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                state.alertActive = true;
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
                 const g = document.createElement('div'); g.className='glitch';
                 const texts = ['WARNING: Integrity check failed','GLITCH: 0xDEADBEEF','ALERT: packet loss detected','INTRUSION: simulated'];
                 // show dynamic alert text and countdown
@@ -521,26 +564,29 @@
 
                 // clicking acknowledges alert
                 let acknowledged = false;
-                function acknowledge(){ acknowledged = true; try{ g.remove(); }catch(e){} }
+                function acknowledge(){
+                    acknowledged = true;
+                    state.alertActive = false;
+                    prevBtn.disabled = state.step===0;
+                    nextBtn.disabled = !state.passed[state.step];
+                    try{ g.remove(); }catch(e){}
+                }
                 g.addEventListener('click', (e)=>{ e.stopPropagation(); acknowledge(); });
 
                 glitchContainer.appendChild(g);
 
                 // countdown timer; if it reaches zero without acknowledgement, perform full reset (close wizard and reset state)
-                let t = 6; const interval = setInterval(()=>{
+                let t = 6; const interval = trackTimer(setInterval(()=>{
                     t--; count.textContent = String(t);
                     if (acknowledged){ clearInterval(interval); return; }
                     if (t<=0){ clearInterval(interval); // timeout: reset session as if page refreshed
-                        try{ // close wizard and fully reset state
-                            cleanupStep(); stopGlitches(); wizard.classList.add('hidden'); wizard.setAttribute('aria-hidden','true'); payoffWrap.classList.add('hidden'); payoffWrap.setAttribute('aria-hidden','true');
-                        }catch(e){}
-                        // force a full local reset by clearing tracked timers and reloading initial state variables
-                        resetState();
+                        state.alertActive = false;
+                        closeWizard();
                     }
-                }, 1000);
+                }, 1000));
 
                 // auto-remove after a while if acknowledged
-                setTimeout(()=>{ try{ if (g.parentNode) g.remove(); }catch(e){} }, 9000);
+                trackTimer(setTimeout(()=>{ try{ if (g.parentNode) g.remove(); }catch(e){} }, 9000));
             }
 
             function startGlitches(){ stopGlitches(); state.glitchTimer = setInterval(()=>{ spawnGlitch(); }, 9000 + Math.random()*4000); }
@@ -548,6 +594,8 @@
 
             // initial
             (function(){ document.addEventListener('visibilitychange', ()=>{ if (document.hidden) stopGlitches(); else if (!wizard.classList.contains('hidden')) startGlitches(); });
+                // Try audio once on load; browsers may block until interaction.
+                try { if (bgAudio) bgAudio.play().catch(()=>{}); } catch (e) {}
                 // ensure Escape closes modal even if focus is trapped; central handler
                 document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape' && !wizard.classList.contains('hidden')){ e.preventDefault(); closeWizard(); } });
             })();
