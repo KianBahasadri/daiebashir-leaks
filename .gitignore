@@ -1,0 +1,13 @@
+node_modules
+.next
+.open-next
+out
+dist
+.DS_Store
+.env.local
+.env.*.local
+npm-debug.log*
+yarn-error.log*
+/.vercel
+coverage
+/.idea

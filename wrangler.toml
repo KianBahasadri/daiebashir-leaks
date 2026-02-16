@@ -1,0 +1,14 @@
+# Wrangler config placeholder for Cloudflare Pages/Workers usage.
+# Replace <YOUR_ACCOUNT_ID> and other placeholders before deploying.
+name = "daiebashir-leaks"
+compatibility_date = "2026-02-15"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+account_id = "<YOUR_ACCOUNT_ID>"
+workers_dev = false
+
+[build]
+command = "pnpm run build:pages"
+
+# Note: Cloudflare Pages projects are typically configured in the Cloudflare dashboard.
+# This file can be used when running `wrangler` locally or from CI. Fill in account_id
+# and any other required fields before use.
